@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; connect-src 'self'; script-src 'sha256-T2gcWgLf4K2bq4TjXZG21K+4XHukJ0DMJ8eAaP1qbyc=' 'sha256-gvzDI6u7Lc1jcX7xd13vXKn/u5OkG6ty2EH3aLC2XC4=' 'sha256-8t4o40fotFSDdI2pmfA//KUmwEcmOsZbSZmNPAyn7e0='; style-src 'unsafe-inline'; frame-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Family archive · By invitation</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5ed;color:#173f34;text-align:center;font:16px/1.55 system-ui,sans-serif}
+main{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px}
+article{max-width:30rem;padding:2.45rem 1.8rem;border-block:1px solid #bfccb9}
+svg{width:64px;height:70px;color:#24523e}
+small{display:block;font-size:.7rem;letter-spacing:.21em;font-weight:700;color:#92502d;margin:18px 0 9px}
+h1{font:normal clamp(32px,7vw,44px)/1.08 Georgia,serif;margin:0}
+p{color:#435b51;margin:1.15rem auto 0;max-width:23rem}
+button{margin:20px auto 0;background:#164837;border:0;border-radius:6px;color:white;padding:.82rem 1.25rem;font:600 1rem system-ui;cursor:pointer}
+iframe{position:fixed;inset:0;border:0;width:100%;height:100%;background:#faf9f2}
+</style>
+</head>
+<body>
+<main><article>
+<svg viewBox="0 0 64 70" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+<path d="M31 66Q37 38 30 12M32 50Q23 36 11 33M33 43L51 23M32 31L16 18M33 58L50 45"/>
+<g fill="currentColor" stroke="none"><path d="M31 21Q19 12 29 1Q40 12 31 21M23 24Q7 24 6 11Q19 9 23 24M40 35Q36 17 57 15Q56 31 40 35M24 42Q6 45 2 27Q16 26 24 42M40 53Q42 36 60 39Q56 53 40 53"/></g>
+<g fill="#a04b32" stroke="none"><circle cx="18" cy="52" r="4"/><circle cx="26" cy="56" r="3"/><circle cx="47" cy="9" r="3.25"/></g></svg>
+<small>BY INVITATION</small>
+<h1>Our family archive</h1>
+<p id="message" role="status">Open the full link you received or scan the family QR code. This page alone can’t unlock the archive.</p>
+<button id="retry" hidden>Try again</button>
+<noscript><p>Open this link in a browser with JavaScript enabled.</p></noscript>
+</article></main>
+<script>
+(() => {
+  const message=document.getElementById('message')
+  const retry=document.getElementById('retry')
+  const keyText=location.hash.slice(1)
+  if(!keyText) return
+  if(!/^[A-Za-z0-9_-]{43}$/.test(keyText)){
+    message.textContent='The invitation looks incomplete. Try copying the entire link or scanning the family QR code again.'
+    return
+  }
+  if(!window.crypto?.subtle || !window.DecompressionStream) {
+    message.textContent='This browser can’t open the archive. Try opening the full link in an updated version of Safari, Chrome, Edge or Firefox.'
+    return
+  }
+  retry.onclick=()=>location.reload()
+  async function openArchive(){
+    let step='download'
+    try{
+      message.textContent='Opening the family tree, stories and maps…'
+      const bytes=Uint8Array.from(atob(keyText.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0))
+      const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt'])
+      const response=await fetch('archive-cbcd037af6f02094.bin',{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'})
+      if(!response.ok)throw Error()
+      const data=new Uint8Array(await response.arrayBuffer())
+      step='unlock'
+      const decrypted=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12)},key,data.subarray(12))
+      const html=await new Response(new Blob([decrypted]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+      const frame=document.createElement('iframe')
+      frame.title='Family archive'
+      frame.referrerPolicy='no-referrer'
+      frame.setAttribute('sandbox','allow-scripts allow-downloads allow-modals allow-popups allow-popups-to-escape-sandbox')
+      frame.srcdoc=html
+      document.body.replaceChildren(frame)
+    } catch {
+      message.textContent=step==='download'?'The archive couldn’t be downloaded. Check your connection and try again.':'This link could not unlock the archive. Please use the complete invitation or scan the family QR code again.'
+      retry.hidden=false
+    }
+  }
+  openArchive()
+})()
+</script>
+</body>
+</html>
