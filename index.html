@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; connect-src 'self'; script-src 'sha256-T2gcWgLf4K2bq4TjXZG21K+4XHukJ0DMJ8eAaP1qbyc=' 'sha256-0aBhg7KjwEa+3tUiXIYZnQUrGLMHwtGM0FH6tA6HzJo=' 'sha256-9zymp21c8zOPMQ4SFeTTWLRzKVh6OH+8kjI+SpDsyTY='; style-src 'unsafe-inline'; frame-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; connect-src 'self'; script-src 'sha256-T2gcWgLf4K2bq4TjXZG21K+4XHukJ0DMJ8eAaP1qbyc=' 'sha256-mtgM6t4eSUY2OicQiq1dPuQbuK2LbfzS0Hgg6KyIGUw=' 'sha256-d9BXWWl2A7t0Cs1ejoAes0843JQZ6N4Bgs3ecu0974Q='; style-src 'unsafe-inline'; frame-src 'self' blob:; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <title>Family archive · By invitation</title>
 <style>
@@ -54,7 +54,7 @@ iframe{position:fixed;inset:0;border:0;width:100%;height:100%;background:#faf9f2
       message.textContent='Opening the family tree, stories and maps…'
       const bytes=Uint8Array.from(atob(keyText.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0))
       const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt'])
-      const response=await fetch('archive-00bdd85745e45f65.bin',{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'})
+      const response=await fetch('archive-66689e57518b132a.bin',{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'})
       if(!response.ok)throw Error()
       const data=new Uint8Array(await response.arrayBuffer())
       step='unlock'
